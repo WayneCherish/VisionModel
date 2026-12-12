@@ -16,6 +16,7 @@
 
 ### 文档（工作区根目录）
 
+- [MapTRv2_依赖来源与环境搭建全过程.md](<./MapTRv2_依赖来源与环境搭建全过程.md>) — **从零重建环境**：原库链接与分支、版本矩阵、Windows→WSL 配置、wheel 断点续传、CUDA/GCC 编译、权重数据获取、15 条踩坑。
 - [MapTRv2_操作手册.md](<./MapTRv2_操作手册.md>) — 环境搭建、7.0 mini 推理、7.1 BEV 可视化、7.2 AR、7.3 单测、第 8 章 C++ 后处理、FAQ 与踩坑记录。
 - [MapTRv2_部署操作手册.md](<./MapTRv2_部署操作手册.md>) — 本地推理与输出解析、ONNX/TensorRT/Orin 路径、规控输出契约、Orin 回传 AR 验证。
 - [MapTRv2_数据集制作与AR可视化流程.md](<./MapTRv2_数据集制作与AR可视化流程.md>) — pkl 格式、242/404 帧来源、自定义数据集、单前视、完整命令链。
@@ -24,9 +25,11 @@
 - [MapTRv2_车道线端到端软件设计文档（静态与动态）.md](<./MapTRv2_车道线端到端软件设计文档（静态与动态）.md>) — 14 模块静态结构、15 级张量流、调用时序、时序状态、附录（代码位置 / 模型结构 / 训练数据集）。
 - [MapTRv2_车道线端到端流程图.html](<./MapTRv2_车道线端到端流程图.html>) — 直观流程图，图后附「环节 → 代码位置对照」表，文末附录模型结构与训练数据集。
 - [MapTRv2_脚本清单与验证操作顺序.md](<./MapTRv2_脚本清单与验证操作顺序.md>) — 全量脚本盘点、A~K 验证顺序与产物清单。
+- [MapTRv2_Git上传与双端协作避坑手册.md](<./MapTRv2_Git上传与双端协作避坑手册.md>) — Git 上传流程、Win/WSL 环境矩阵、代理/TLS 故障树、API 上传、凭据与中文路径处理。
 
 ### 脚本与代码
 
+- `third_party/MapTR/` — **MapTRv2 源码快照**（913 文件 / 14 MB，`hustvl/MapTR` 的 `maptrv2` 分支；裁剪掉 `*.so` / `*.o` / `__pycache__` / `build` / `dist` 等编译产物）。来源与重建方法见「依赖来源与环境搭建全过程」。
 - `maptr2_ar_demo.py` — 核心 AR 脚本：逐帧推理 → `pts_3d` 反投影到 CAM_FRONT → 彩色折线 + 标签，输出 mp4。内置 `torch.inverse` CPU patch、`ego2img` 贴地修正、`(m1,−m0)` 轴序修正、`--front-only`、`--video-as-background`。
 - `maptr2_postprocess.py` / `maptr2_unit_test.py` — Python 参考后处理与独立单测 runner。
 - `build_mini_infos.py` / `build_custom_infos.py` / `build_front_only_pkl.py` / `build_custom_video_infos.py` — info pkl 生成与筛选。
@@ -36,7 +39,7 @@
 
 ## 权重与数据（**不在本仓库内**）
 
-`.gitignore` 排除了 `ckpts/`（约 463 MB）、`data/`、`inputs/`、`outputs/` 以及 `*.pth / *.pkl / *.mp4` 等大文件，仓库只保留脚本、文档与样例图。复现时请自行准备：
+`.gitignore` 排除了 `ckpts/`（561 MB）、`data/`（493 MB）、`inputs/`（89 MB）、`outputs/`（1.2 GB）、`scripts/wheels/`（2 GB）以及 conda 环境（6.9 GB）和 `*.pth / *.pkl / *.mp4` 等大文件；仓库保留脚本、文档、MapTRv2 源码快照与样例图。**从零获取方式见 [依赖来源与环境搭建全过程](<./MapTRv2_依赖来源与环境搭建全过程.md>)**。复现时需自行准备：
 
 | 资产 | 本地路径 | 说明 |
 |---|---|---|
@@ -64,6 +67,8 @@ wsl -d UniAD -- bash -lc 'source /home/wayne/miniconda3/etc/profile.d/conda.sh &
 ## 凭据与隐私
 
 手册中的 nuScenes 账号信息已脱敏。真实凭据仅保存在本地 `.local_nuscenes_credentials.md`（已列入 `.gitignore`，不会上传）。如需下载数据，请在该文件读取或改用环境变量临时输入，不要把明文写回任何受版本控制的文档。
+
+GitHub PAT 仅通过环境变量传递给一次性上传脚本，脚本运行后删除；未写入 `.git/config`、仓库文件或任何文档。用完请到 GitHub Settings → Developer settings 撤销。
 
 ## 已知边界
 
