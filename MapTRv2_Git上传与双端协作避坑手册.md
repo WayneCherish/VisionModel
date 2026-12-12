@@ -180,6 +180,8 @@ git log --oneline -3
 | 切 OpenSSL 后仍失败，`curl -I github.com` 返回 `502` | 本机本地代理 `127.0.0.1:<动态端口>` 对 `github.com` 的 CONNECT 失败（早前端口 `61533`，本次 `63927`） | ① 改用 WSL 直连；② 或走 `api.github.com`（经代理可达）；③ 或 `--noproxy '*'` 直连 |
 | `POST /git/blobs` 返回 `409 Git Repository is empty.` | GitHub 不允许空仓库直接写 Git Data API | 先 Contents API PUT 一个文件（见 §3 Step A） |
 | `git push` 报 `Invalid username or token. Password authentication is not supported` | PAT 只给了 REST API，`credential.helper=manager` 里没有 git 凭据 | WSL 侧配置凭据，或用一次性 token URL（§5.1）；**不要**把 PAT 写进 `.git/config` |
+| 推送大包（>10 MB / 数百文件）报 `OpenSSL SSL_read: unexpected eof`（Win）或 `GnuTLS recv error (-110)`（WSL） | 代理/网络对大 payload 的 TLS 连接提前断开；小提交正常、大提交必失败 | 回退 REST API 逐文件上传（每个请求几十 KB），见 §3 |
+| API 批量上传时 `403 You have exceeded a secondary rate limit` | 并发 10 触发 GitHub 次级限流（不是核心配额耗尽） | 降到**串行 + 每次 0.25 s 间隔**；遇 403 指数退避 20/40/60 s；核心配额 5000/h，次级限流与并发数相关 |
 | 校验时中文路径显示 `"MapTRv2_\346\223\215..."` | `git ls-tree`/`ls-files` 默认 `core.quotepath=true` | 加 `-c core.quotepath=false` |
 | `git push` 被 `non-fast-forward` 拒绝 | API 上传造出新历史，本地未对齐 | `git fetch origin && git reset --mixed origin/main` |
 | `.sh` 在 WSL 里报 `\r: command not found` | Windows 写过 CRLF | `git config core.autocrlf false`；本工程 67 个 `.sh`/20 个 `.py` 已核实全 LF |
