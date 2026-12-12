@@ -9,7 +9,7 @@
 
 ## 0. 先记住这四条结论
 
-1. **能走 WSL 就别走 Windows Git**：本机 Windows 侧经动态本地代理访问 `github.com` 会 `502`/超时，WSL 侧无代理环境变量、`github.com` 与 `api.github.com` 均返回 200，`git ls-remote` 直接成功。
+1. **优先 WSL，Windows 侧代理时通时断**：本机 Windows 侧经动态本地代理访问 `github.com`，早前反复 `502`/超时，数小时后 `git ls-remote` 与 `git push` 又恢复正常（代理端口也由 `61533` 变为 `63927`）。WSL 侧无代理环境变量，全程稳定 200。所以：能走 WSL 就走 WSL；Windows 侧失败时先按 §5.3 诊断，不要急着改架构。
 2. **PAT 与 git credential manager 是两套认证**：本次 PAT 只用于 GitHub REST API；Windows 的 `credential.helper=manager` 里没有对应凭据，所以 `git push` 报 `Invalid username or token` 属于正常现象，不是 token 失效。
 3. **空仓库不能直接建 blob**：GitHub REST Git Data API 对空仓库返回 `409 Git Repository is empty.`。必须先用 Contents API 提交一个文件建立初始提交，之后再批量上传。
 4. **API 上传后必须对齐本地历史**：API 造出的提交与本地 `git commit` 的 SHA 不同（即使文件逐字节一致）。不对齐会导致以后 `git push` 被 `non-fast-forward` 拒绝。本次已用 `git fetch origin && git reset --mixed origin/main` 修正。
@@ -205,18 +205,15 @@ git config --global user.email "liuwei36@outlook.com"
 git config --global core.autocrlf false
 ```
 
-WSL 没有 credential helper，`~/.ssh` 下也没有私钥（只有 `known_hosts`）。若要在 WSL 用 HTTPS push，有两种方式：
+WSL 没有 credential helper，`~/.ssh` 下也没有私钥（只有 `known_hosts`）。若要用 HTTPS push，推荐**一次性 token URL**：
 
 ```bash
-# 方式 A：一次性 token URL（不写进 .git/config，但会留在 shell history）
 export GH_PAT='<YOUR_PAT>'
 git push "https://x-access-token:${GH_PAT}@github.com/WayneCherish/VisionModel.git" main
-
-# 方式 B：临时凭据助手（不落盘）
-git -c credential.helper='!f() { echo username=x-access-token; echo password=$GH_PAT; }; f' push origin main
 ```
 
-> 用后建议立即在 GitHub → Settings → Developer settings 里 Revoke 该 token。
+> 本次实测：Windows 侧用这条命令成功推送 `4efa054..95946dc main -> main`；而 `git -c credential.helper='!f() { ... }'` 这种临时助手方式**实测失败**（`Invalid username or token`），不要抄。
+> Token 不写进 `.git/config`，但会出现在命令行/进程列表里；用完立即在 GitHub → Settings → Developer settings 里 Revoke。
 
 ### 4.3 路径映射与双端同一仓库
 
@@ -255,8 +252,16 @@ git -c credential.helper='!f() { echo username=x-access-token; echo password=$GH
 ### 5.1 以后正常推送（推荐 WSL + HTTPS token）
 
 ```bash
-wsl -d UniAD -- bash -lc 'cd /mnt/c/Users/Alienware/WorkBuddy/2026-12-06-08-11-30 && git config user.name "WayneCherish" && git config user.email "liuwei36@outlook.com" && git add -A && git commit -m "update" && export GH_PAT="<YOUR_PAT>" && git -c credential.helper="!f() { echo username=x-access-token; echo password=$GH_PAT; }; f" push origin main'
+# Windows 侧（本次实测成功）
+export GH_PAT='<YOUR_PAT>'
+git add -A && git commit -m "update"
+git push "https://x-access-token:${GH_PAT}@github.com/WayneCherish/VisionModel.git" main
+
+# WSL 侧（同一仓库，先配置身份）
+wsl -d UniAD -- bash -lc 'cd /mnt/c/Users/Alienware/WorkBuddy/2026-12-06-08-11-30 && git config user.name "WayneCherish" && git config user.email "liuwei36@outlook.com" && git status --short --branch'
 ```
+
+> 不要使用 `git -c credential.helper='!f() {...}; f'` 这种临时助手方式，本次实测认证失败；一次性 token URL 才可靠。
 
 ### 5.2 日常检查
 
