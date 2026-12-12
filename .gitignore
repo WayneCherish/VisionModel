@@ -1,0 +1,36 @@
+# ===== 大文件 / 模型与数据资产（按需从云端重新获取，不进 Git）=====
+ckpts/
+data/
+inputs/
+outputs/
+*.pth
+*.ckpt
+*.onnx
+*.engine
+*.pkl
+*.mp4
+*.avi
+*.mov
+
+# ===== 本地私有凭据（严禁提交）=====
+.local_nuscenes_credentials.*
+.local_credentials.*
+*credentials.local.*
+
+# ===== WorkBuddy 会话/记忆数据（非交付物）=====
+.workbuddy/
+
+# ===== Python / 编译 / 缓存 =====
+__pycache__/
+*.py[cod]
+*.so
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# ===== 操作系统杂项 =====
+Thumbs.db
+.DS_Store
+desktop.ini

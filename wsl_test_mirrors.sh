@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+R="0-1500000"
+echo "=== aliyun torch1.9.1 cu111 cp38 ==="
+curl -s -o /dev/null -w "http=%{http_code} speed=%{speed_download}B/s\n" --max-time 15 -r $R "https://mirrors.aliyun.com/pytorch-wheels/cu111/torch-1.9.1%2Bcu111-cp38-cp38-linux_x86_64.whl"
+echo "=== tuna torch1.9.1 cu111 cp38 ==="
+curl -s -o /dev/null -w "http=%{http_code} speed=%{speed_download}B/s\n" --max-time 15 -r $R "https://mirrors.tuna.tsinghua.edu.cn/pytorch-wheels/cu111/torch-1.9.1%2Bcu111-cp38-cp38-linux_x86_64.whl"
+echo "=== official pytorch ==="
+curl -s -o /dev/null -w "http=%{http_code} speed=%{speed_download}B/s\n" --max-time 15 -r $R "https://download.pytorch.org/whl/cu111/torch-1.9.1%2Bcu111-cp38-cp38-linux_x86_64.whl"
+echo "=== mmcv wheel size ==="
+curl -s -o /dev/null -w "http=%{http_code} size=%{size_download}\n" --max-time 15 -I "https://download.openmmlab.com/mmcv/dist/cu111/torch1.9.0/mmcv_full-1.4.0-cp38-cp38-manylinux1_x86_64.whl"
