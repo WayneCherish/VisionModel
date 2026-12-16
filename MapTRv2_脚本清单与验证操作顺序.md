@@ -35,7 +35,7 @@
 | Python 脚本 | 工作区根 + `deploy/` | `scripts/` `demo/` `deploy/` `tests/` | 23 |
 | Bash 脚本 | 工作区根 | `scripts/`（部分）+ 直接 `/mnt/c/...` 运行 | 67 |
 | C++ 代码 | `cpp_postprocess/` | `cpp_postprocess/`（含 `build/`） | 7 源码 + CMakeLists |
-| 文档 | 工作区根 8 份手册 + 1 份流程图 HTML + 本文 | `docs/` 8 md + 1 html | 9+1 |
+| 文档 | 工作区根 9 份手册 + 1 份流程图 HTML + 本文 | `docs/` 9 md + 1 html | 10+1 |
 | 产物 | — | `outputs/*.mp4` `inputs/*.mp4` `data/nuscenes/*.pkl` `dump_frame0.json` | 见 §5 |
 
 **双端同步关系**：Windows 侧是"源"，WSL 侧是"运行副本"。核心脚本已同步到
@@ -171,7 +171,7 @@ Windows 源 `deploy/`，WSL 副本 `~/maptr2_work/deploy/`。对应 `MapTRv2_部
 
 ---
 
-## 3. 八份文档与各自定位
+## 3. 九份文档与各自定位
 
 | 文档 | WSL `docs/` 同名 | 回答什么 |
 |---|---|---|
@@ -183,6 +183,7 @@ Windows 源 `deploy/`，WSL 副本 `~/maptr2_work/deploy/`。对应 `MapTRv2_部
 | `MapTRv2_车道线端到端软件设计文档（静态与动态）.md` | ✅ | **软件静态 + 动态设计**：以车道线为例，14 个模块清单与资产/权重/config 清单、逐级张量 shape 数据流、调用时序、三条可视化分支、时序状态与耗时、验证链 V1~V6 |
 | `MapTRv2_车道线端到端流程图.html` | ✅ | **直观流程图**：原始图像（1600×900）+ 标定依赖 → 缩放/pad（480×800）→ 模型 → 点列（50×20×2）→ AR / world 两条链；含尺寸与标定依赖速查表；**图后追加「环节 → 代码位置对照」（18 行，精确到文件:行号），文末附录 A 模型结构 / B 训练数据集与预训练来源** |
 | `MapTRv2_依赖来源与环境搭建全过程.md` | ✅ | **从零重建环境**：原库链接与分支、版本矩阵、Windows→WSL 配置、wheel 断点续传、CUDA/GCC 编译、权重数据获取、15 条踩坑 |
+| `MapTRv2_Python到嵌入式C++链路对比详解.md` | ✅ | **双端链路对比**：以 `maptr2_ar_demo.py` 为主线讲 Python 调用模型/解析张量/驱动 AR 三阶段，对照 C++ `parser/kalman/association/tracker/map_post` 实现，列 8 项可复用契约与 10 项工程化差异，重点标注 L0-b coder 缺口 |
 | `MapTRv2_Git上传与双端协作避坑手册.md` | ✅ | **Git 上传流程与 Win/WSL 双端差异**：环境矩阵、代理/TLS 故障树、GitHub API 空仓库 bootstrap + 批量 blob/tree/commit、历史对齐、WSL 专项（路径映射/凭据/中文路径/换行符）、可复用命令 | 
 | `MapTRv2_脚本清单与验证操作顺序.md`（本文） | ✅ | 全项目脚本索引 + 按验证目标的操作顺序 |
 
@@ -391,7 +392,7 @@ Windows 源与 WSL `~/maptr2_work/tests/` 均已同步；`MapTRv2_操作手册.m
 **其余复验结论（2026-12-09 17:xx 本次）**：
 - C++ `./build/maptr2_pp` 4 段演示全部输出符合预期 ✅
 - `outputs/dump_frame0.json` 存在且 `num_raw: 50` ✅
-- 八份手册 + 本文均已同步 WSL `docs/`
+- 九份手册 + 本文均已同步 WSL `docs/`
 - **2026-12-12 新增（车道线端到端软件设计文档）**：核对 config / detector / encoder / head / coder / pipeline 源码，实测 `img_shape=(480,800,3)`、`sx=2.0, sy=1.875`、权重 734 tensors（backbone 318 / neck 4 / head 412）、frame0 首条 divider 数值链；新增文档 `MapTRv2_车道线端到端软件设计文档（静态与动态）.md` 并同步 WSL `docs/`；新发现设计不一致 **D-01**：Python 参考后处理未做 `(m1,-m0)` 轴变换（已在文档标注修复方案，未擅改已验证脚本）
 - **2026-12-12 新增（AR 原理与后处理接口）**：核对 `MapTRv2Head` / `MapTRNMSFreeCoder` 源码，确认 `num_classes=3`（divider/ped_crossing/boundary）、`num_pts_per_vec=20`、`max_num=50`、反归一化公式；明确「自由驾驶空间/导流线/centerline」不在输出契约内；新增文档 `MapTRv2_AR可视化原理与后处理数据接口详解.md` 并同步 WSL `docs/`
 - **2026-12-09 18:xx 新增（自定义视频接入）**：`build_custom_video_infos.py` 实跑生成 6 路 / 单前视 pkl；AR demo 新增 `--video-as-background`；等价性冒烟 6 路 8.4 / 单前视 5.4 投影每帧，与原 mini pkl 一致，E1 默认路径未回归；新文档 `MapTRv2_自定义视频接入与推理配置.md` 已同步 WSL `docs/`
